@@ -273,21 +273,46 @@ public static class PipelineMemoryProbe {
         throw 'O jogo ou victory.exe foi iniciado durante a validacao. Feche-o e tente novamente.'
     }
     Write-Log 'Iniciando aquecimento; progresso e saida serao gravados neste log.'
-    & $engine warm --used --jobs $Jobs 2>&1 | Tee-Object -FilePath $script:LogPath -Append
+    $warmOutput = New-Object 'System.Collections.Generic.List[string]'
+    & $engine warm --used --jobs $Jobs 2>&1 | ForEach-Object {
+        $line = [string]$_
+        Write-Host $line
+        Add-Content -LiteralPath $script:LogPath -Value $line -Encoding UTF8
+        $warmOutput.Add($line)
+    }
     $warmExit = $LASTEXITCODE
-    $warmLog = Get-Content -LiteralPath $script:LogPath
+    $warmLog = $warmOutput.ToArray()
+    $doneFile = Join-Path $pipelineDir 'warm-done.txt'
+    $badFile = Join-Path $pipelineDir 'warm-bad.txt'
+    $slowFile = Join-Path $pipelineDir 'slow-pipelines.txt'
+    $doneCount = 0
+    if (Test-Path -LiteralPath $doneFile -PathType Leaf) {
+        $doneCount = @((Get-Content -LiteralPath $doneFile | Where-Object { $_.Trim() })).Count
+        Write-Log "Registro warm-done.txt: $doneCount entradas concluidas."
+    }
+    $badEntries = @()
+    if (Test-Path -LiteralPath $badFile -PathType Leaf) {
+        $badEntries = @(Get-Content -LiteralPath $badFile | Where-Object { $_.Trim() })
+        Write-Log "Registro warm-bad.txt: $($badEntries.Count) entradas recusadas/falhas."
+    }
+    if (Test-Path -LiteralPath $slowFile -PathType Leaf) {
+        $slowCount = @((Get-Content -LiteralPath $slowFile | Where-Object { $_.Trim() })).Count
+        Write-Log "Registro slow-pipelines.txt: $slowCount entradas lentas (informativo)."
+    }
     $positiveSummary = @($warmLog | Where-Object {
         $_ -match '(?i)\b[1-9][0-9,]*\s+to make\b' -or
+        $_ -match '(?i)\b[1-9][0-9,]*\s+made\s+in\b' -or
         $_ -match '(?i)\b[1-9][0-9,]*\s+(pipelines?\s+)?(prepared|compiled|built|created)\b'
     })
     if ($warmExit -ne 0) { throw "victory warm terminou com codigo $warmExit. Consulte $script:LogPath" }
-    if ($positiveSummary.Count -eq 0) { throw "O comando terminou sem confirmar pipelines para preparar; zero nao sera tratado como sucesso. Consulte $script:LogPath" }
+    if ($positiveSummary.Count -eq 0 -and $doneCount -eq 0) { throw "O comando terminou sem confirmar pipelines para preparar; zero nao sera tratado como sucesso. Consulte $script:LogPath" }
     if ($warmLog -match '(?i)pipelines?\s+matched\s+0\s+of\s+\d+' -or
         $warmLog -match '(?im)^\s*0\s+(pipelines?\s+)?(prepared|compiled|built|created)\b' -or
         $warmLog -match '(?i)\b0\s+to make\b') {
         throw "O aquecimento nao confirmou pipelines efetivamente preparados (o lote pode estar vazio ou todos podem ja estar no cache). Zero nao sera tratado como sucesso. Consulte $script:LogPath"
     }
     $issues = @($warmLog | Where-Object { $_ -match '(?i)\b[1-9][0-9,]*\s+bad\b|refused|rejected|skipped:|failed' })
+    if ($badEntries.Count -gt 0) { $issues += $badEntries }
     if ($issues.Count -gt 0) {
         Write-Log 'Falhas/recusas informadas pelo VIctory:'
         foreach ($issue in $issues) { Write-Log ([string]$issue) }
