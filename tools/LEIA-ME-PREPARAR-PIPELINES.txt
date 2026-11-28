@@ -1,0 +1,16 @@
+PREPARAR-PIPELINES — VIctory Dev Launcher v9
+
+Deixe PREPARAR-PIPELINES.bat e PREPARAR-PIPELINES.ps1 juntos na pasta raiz do launcher, ao lado de launcher-config.json. O BAT lê essa configuração; se algum caminho faltar ou estiver inválido, pede o caminho. Também pode ficar em uma subpasta tools dentro do launcher.
+
+Uso:
+  PREPARAR-PIPELINES.bat --check
+  PREPARAR-PIPELINES.bat
+  PREPARAR-PIPELINES.bat --jobs 1
+
+Este PC: Ryzen 7 5700X3D, 16 processadores lógicos, 15,9 GiB RAM e Radeon RX 6600 (driver 32.0.21030.2001). O padrão é 2 workers, ajustável de 1 a 8, limitado aos processadores lógicos disponíveis.
+
+O executável instalado confirma `victory.exe warm --used --jobs N`. O script usa os caminhos e as opções de ambiente do launcher v9, inclusive preset/upscaler e ExtraEnvLines. A GPU e o driver ativos são consultados; o cache é local. Não copie cache de outra máquina como se fosse compatível: o VIctory valida o adaptador/driver do cache de host.
+
+Antes de aquecer, fecha a execução se o jogo ou victory.exe estiver aberto e exige estes registros não vazios em `data\shader-cache\pipelines`: known-pipelines.bin, known-shaders.bin e early-pipelines.txt. Se faltarem ou estiverem sem entradas, inicie o jogo pelo launcher com VICTORY_PIPELINE_BOOK=1, percorra as áreas desejadas, saia normalmente para gravar os registros e tente de novo. Só são preparados pipelines já registrados/usados; áreas ainda não percorridas podem gerar novas entradas depois.
+
+`--check` valida caminhos, arquivos, GPU e suporte do comando sem chamar `warm`. O aquecimento grava progresso, falhas e recusas em `logs\prepare-pipelines-AAAA...log`. O script não inicia o jogo, não modifica saves nem arquivos do jogo; escreve somente o log e o cache local. Se não houver trabalho positivo confirmado ou houver falhas/recusas, termina com erro em vez de dizer que zero pipelines foi sucesso.
