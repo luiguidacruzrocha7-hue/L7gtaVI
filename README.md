@@ -64,6 +64,9 @@ cargo build --release -p victory
 target\release\victory.exe run <game dir>\<the title's exe> --execute
 ```
 
+For the separate VIctory Dev Launcher v9 GUI, see the [shader and pipeline
+warm-up sequence](docs/launcher-v9-warmup.md).
+
 For `game_scarlett_master.exe`, `run --execute` first scans `shaders.rpf`,
 the executable, and adjacent DLLs and fills the local shader-translation
 cache. If this warm-up fails or `shaders.rpf` is missing, VIctory stops before
