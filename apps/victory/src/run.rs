@@ -21,23 +21,24 @@ pub fn run(
     // A title that relaunched itself: the old process must be gone first.
     victory_hle::modules::lifecycle::wait_for_previous();
     let cfg = victory_core::Config::load()?;
-    if execute && exe.file_name().is_some_and(|n| n.eq_ignore_ascii_case("game_scarlett_master.exe")) {
-        let archive = exe.parent().unwrap_or(Path::new(".")).join("shaders.rpf");
-        if archive.is_file() {
-            // Keep the large inventory and compilation workers out of the title's address space.
-            let status = std::process::Command::new(std::env::current_exe()?)
-                .arg("prepare-shaders")
-                .arg(exe)
-                .status()
-                .context("Iniciando a preparação dos shaders")?;
-            anyhow::ensure!(status.success(), "Preparação de shaders interrompida ({status})");
-            println!("Preparação concluída. Iniciando o jogo...");
-        } else {
-            eprintln!(
-                "Aviso: {} não encontrado; pulando a pré-compilação e traduzindo shaders sob demanda.",
-                archive.display()
-            );
-        }
+    if execute
+        && exe
+            .file_name()
+            .is_some_and(|n| n.eq_ignore_ascii_case("game_scarlett_master.exe"))
+    {
+        // The shader cache is a startup gate: never launch this title cold.
+        // Keep inventory and compilation workers out of the title's address space.
+        println!("Aquecendo o cache de shaders antes de iniciar o jogo...");
+        let status = std::process::Command::new(std::env::current_exe()?)
+            .arg("prepare-shaders")
+            .arg(exe)
+            .status()
+            .context("Iniciando o aquecimento do cache de shaders")?;
+        anyhow::ensure!(
+            status.success(),
+            "Aquecimento de shaders interrompido ({status}); jogo não iniciado"
+        );
+        println!("Cache de shaders aquecido. Iniciando o jogo...");
     }
     let original = std::fs::read(exe).with_context(|| format!("reading {}", exe.display()))?;
     let prepared = victory_loader::prepare(&original)?;

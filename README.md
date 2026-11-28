@@ -64,6 +64,12 @@ cargo build --release -p victory
 target\release\victory.exe run <game dir>\<the title's exe> --execute
 ```
 
+For `game_scarlett_master.exe`, `run --execute` first scans `shaders.rpf`,
+the executable, and adjacent DLLs and fills the local shader-translation
+cache. If this warm-up fails or `shaders.rpf` is missing, VIctory stops before
+launching the title. Translated shaders are reused on later runs; runtime
+pipeline state objects are still created when the title requests them.
+
 The window caption shows the framerate. Saves, settings and `crashes.log`
 are kept under the data folder (default `%LOCALAPPDATA%\victory\data`), derived
 data under the cache folder.
