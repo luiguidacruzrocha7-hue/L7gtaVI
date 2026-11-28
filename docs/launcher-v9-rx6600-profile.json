@@ -1,0 +1,22 @@
+{
+  "profile": "rx6600-8gb-stability",
+  "launcher": "VIctory Dev Launcher v9",
+  "settingsOnly": true,
+  "target": {
+    "gpuClass": "AMD Radeon RX 6600, 8 GB",
+    "systemRamGiB": 16
+  },
+  "settings": {
+    "PresetIndex": 2,
+    "ConsoleProfile": "series-s",
+    "TextureMax": 512,
+    "FpsMax": 30,
+    "StreamCacheGb": 4,
+    "FrameGen": false,
+    "AntiStutterExtra": false,
+    "ShowPanel": true,
+    "CardBuffersMb": 1024,
+    "PressureFreeMb": 2048,
+    "WideThreads": 4
+  }
+}
