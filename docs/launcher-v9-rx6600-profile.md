@@ -1,7 +1,7 @@
-# VIctory Dev Launcher v9: RX 6600 stability profile
+# VIctory Dev Launcher v9: RX 6600 visual-balance profile
 
-This records the launcher settings applied for the user's 8 GB RX 6600 and
-16 GB system memory. It is a **settings reference**, not a complete
+This records the launcher settings selected for an 8 GB RX 6600 and 16 GB
+system memory. It is a **settings reference**, not a complete
 `launcher-config.json`: machine-specific executable, data, and cache paths are
 intentionally omitted. Do not replace a local launcher config with this file.
 
@@ -9,7 +9,7 @@ intentionally omitted. Do not replace a local launcher config with this file.
 
 | Setting | Value | Launcher option |
 | --- | ---: | --- |
-| Internal render preset | `432p -> 1080p`, CAS 0.75 | `PresetIndex: 2` |
+| Internal render preset | `540p -> 1080p`, CAS 0.65 | `PresetIndex: 0` |
 | Console profile | Xbox Series S | `ConsoleProfile: series-s` |
 | Maximum texture size | 512 px | `TextureMax: 512` |
 | Frame-rate cap | 30 FPS | `FpsMax: 30` |
@@ -21,9 +21,11 @@ intentionally omitted. Do not replace a local launcher config with this file.
 | Wide worker threads | 4 | `WideThreads: 4` |
 | On-screen telemetry | On | `ShowPanel: true` |
 
-The lower internal resolution and texture limit trade image sharpness for lower
-GPU-memory and rendering pressure. This is a stability-oriented profile; it
-does not guarantee a particular frame rate.
+The 540p preset raises internal resolution from the previous 432p profile to
+reduce visible pixelation. It renders about 56% more pixels than 432p, so it
+can cost frame rate. The 512 px texture cap and Series S profile remain in
+place to limit memory pressure. This is a visual-balance profile, not a promise
+of matching another computer's image or reaching 30 FPS.
 
 ## Apply locally
 
@@ -38,6 +40,6 @@ in this repository.
 
 ## Verification status
 
-The settings were saved locally on 2026-11-28. Gameplay was not relaunched to
-measure the effect, so the actual frame rate and visual quality remain
-unverified.
+The launcher UI showed this preset selected on 2026-11-29. Gameplay was not
+relaunched to measure the effect, so the actual frame rate and visual quality
+remain unverified.

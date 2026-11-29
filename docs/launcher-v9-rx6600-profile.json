@@ -1,5 +1,5 @@
 {
-  "profile": "rx6600-8gb-stability",
+  "profile": "rx6600-8gb-visual-balance",
   "launcher": "VIctory Dev Launcher v9",
   "settingsOnly": true,
   "target": {
@@ -7,7 +7,7 @@
     "systemRamGiB": 16
   },
   "settings": {
-    "PresetIndex": 2,
+    "PresetIndex": 0,
     "ConsoleProfile": "series-s",
     "TextureMax": 512,
     "FpsMax": 30,
